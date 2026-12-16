@@ -111,3 +111,25 @@ class SpeechSynthesisTests(unittest.TestCase):
             self.assertEqual(path.read_bytes(), b"fake-opus-audio")
             request = mocked.call_args[0][0]
             self.assertTrue(request.full_url.endswith("/audio/speech"))
+
+
+class GlossaryDigestTests(unittest.TestCase):
+    def test_daily_digest_counts_languages_and_urgent(self):
+        from majlis_sim.translate import daily_digest
+        messages = [
+            {"source_language_name": "French", "intent": "booking", "needs_human": False, "summary": "حجز"},
+            {"source_language_name": "Urdu", "intent": "complaint", "needs_human": True, "summary": "شكوى"},
+        ]
+        text = daily_digest(messages)
+        self.assertIn("2 رسالة", text)
+        self.assertIn("French", text)
+        self.assertIn("تحتاج تدخلًا بشريًا: 1", text)
+
+    def test_load_glossary_from_file(self):
+        import json, tempfile
+        from pathlib import Path
+        from majlis_sim.translate import load_glossary
+        with tempfile.TemporaryDirectory() as tmp:
+            file = Path(tmp) / "glossary.json"
+            file.write_text(json.dumps({"root canal": "علاج العصب"}), encoding="utf-8")
+            self.assertEqual(load_glossary(file), {"root canal": "علاج العصب"})
