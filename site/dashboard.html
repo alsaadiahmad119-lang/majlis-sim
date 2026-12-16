@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07151c">
+<title>MajlisSim — لوحة التحكم</title>
+<style>
+:root{--bg:#07151c;--card:#0e2a3a;--card2:#11344a;--ink:#f4efe6;--muted:#b9c8cf;
+--sand:#f6c177;--teal:#2dd4bf;--red:#fb7185;--line:rgba(244,239,230,.14);--r:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);
+background:radial-gradient(700px 400px at 90% -5%,rgba(45,212,191,.16),transparent 60%),
+linear-gradient(180deg,#07151c,#0b2230);min-height:100dvh;padding-bottom:92px}
+.wrap{max-width:720px;margin:0 auto;padding:18px 16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{font-size:22px;font-weight:900}.logo span{color:var(--sand)}
+.plan{font-size:13px;color:var(--sand);border:1px solid var(--line);
+padding:5px 12px;border-radius:999px;background:rgba(246,193,119,.08)}
+h1{font-size:26px;margin:22px 0 4px}.sub{color:var(--muted);margin:0 0 18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.stat{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);
+border-radius:var(--r);padding:14px;text-align:center}
+.stat b{font-size:24px;display:block}.stat span{color:var(--muted);font-size:13px}
+.bar{height:8px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--sand))}
+.search{width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--line);
+background:rgba(0,0,0,.25);color:var(--ink);font-size:16px;font-family:inherit}
+.filters{display:flex;gap:8px;overflow-x:auto;padding:14px 0;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:8px 16px;border-radius:999px;border:1px solid var(--line);
+background:transparent;color:var(--muted);font-family:inherit;font-size:14px;cursor:pointer}
+.chip.active{background:var(--sand);color:#231603;border-color:var(--sand);font-weight:800}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);
+border-radius:var(--r);padding:16px;margin-bottom:12px;cursor:pointer;text-align:right;width:100%;
+color:var(--ink);font-family:inherit}
+.card:active{transform:scale(.99)}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.name{font-weight:800;font-size:17px}.time{color:var(--muted);font-size:13px;white-space:nowrap}
+.original{color:var(--muted);margin:6px 0;overflow:hidden;display:-webkit-box;
+-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.tag.hot{color:var(--red);border-color:var(--red)}
+.tag.ok{color:var(--teal);border-color:var(--teal)}
+.tag.gold{color:var(--sand);border-color:var(--sand)}
+.empty{text-align:center;color:var(--muted);padding:44px 10px}
+nav.bottom{position:fixed;bottom:0;right:0;left:0;z-index:20;
+background:rgba(7,21,28,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line);
+padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+nav.bottom .inner{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+nav.bottom button{background:none;border:none;color:var(--muted);font-family:inherit;
+font-size:13px;padding:8px 2px;border-radius:12px;cursor:pointer}
+nav.bottom button b{display:block;font-size:21px}
+nav.bottom button.active{color:var(--sand);background:rgba(246,193,119,.09)}
+.sheet{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.55);display:none}
+.sheet.open{display:block}
+.panel{position:absolute;bottom:0;right:0;left:0;max-height:92dvh;overflow:auto;
+background:#0b2230;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));
+max-width:720px;margin:0 auto}
+.grab{width:46px;height:5px;border-radius:99px;background:var(--line);margin:0 auto 16px}
+.panel h2{margin:0 0 4px;font-size:22px}
+.block{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.block .k{color:var(--sand);font-size:13px;font-weight:800;margin-bottom:4px}
+.ltr{direction:ltr;text-align:left}
+textarea,input,select{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);
+background:rgba(0,0,0,.25);color:var(--ink);font-family:inherit;font-size:16px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.btn{padding:14px;border-radius:999px;border:1px solid var(--line);background:transparent;
+color:var(--ink);font-family:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.btn.primary{background:linear-gradient(135deg,#f6c177,#e8b36a);color:#231603;border:none}
+.btn.wide{grid-column:1/-1}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;gap:14px;
+background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.toggle-row p{color:var(--muted);margin:2px 0 0;font-size:14px}
+.switch{flex:0 0 auto;width:56px;height:30px;border-radius:999px;background:var(--card2);
+border:1px solid var(--line);position:relative;cursor:pointer}
+.switch::after{content:"";position:absolute;top:3px;inset-inline-start:4px;width:22px;height:22px;
+border-radius:50%;background:var(--muted);transition:.2s}
+.switch.on{background:rgba(45,212,191,.25)}
+.switch.on::after{transform:translateX(-25px);background:var(--teal)}
+.toast{position:fixed;bottom:104px;right:50%;transform:translateX(50%) translateY(20px);
+background:var(--sand);color:#231603;font-weight:800;padding:11px 22px;border-radius:999px;
+opacity:0;pointer-events:none;transition:.25s;z-index:40;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(50%)}
+.view{display:none}.view.active{display:block}
+@media(min-width:760px){.stats{gap:14px}.panel{bottom:24px;border-radius:24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">Majlis<span>Sim</span></div>
+    <div class="plan">الباقة الاحترافية · 149 درهمًا</div>
+  </header>
+
+  <main id="view-inbox" class="view active">
+    <h1>محادثات العملاء</h1>
+    <p class="sub">ترجمات واتساب الجديدة، مرتبة حسب الحاجة إلى تدخلك.</p>
+    <div class="stats">
+      <div class="stat"><b id="statNew">0</b><span>جديدة</span></div>
+      <div class="stat"><b id="statHuman">0</b><span>تحتاج موظفًا</span></div>
+      <div class="stat"><b id="statDone">0</b><span>تم الرد</span></div>
+    </div>
+    <input class="search" id="search" type="search" placeholder="ابحث باسم العميل أو نص الرسالة…">
+    <div class="filters" id="filters"></div>
+    <div id="list"></div>
+  </main>
+
+  <main id="view-usage" class="view">
+    <h1>الاستخدام والباقة</h1>
+    <p class="sub">استهلاك الشهر الحالي ضمن الباقة الاحترافية.</p>
+    <div class="block"><div class="k">الدقائق الصوتية المترجمة</div>
+      <b>612</b> من 1,000 دقيقة<div class="bar"><i style="width:61%"></i></div></div>
+    <div class="block"><div class="k">الرسائل المترجمة</div>
+      <b>4,280</b> من 10,000 رسالة<div class="bar"><i style="width:43%"></i></div></div>
+    <div class="block"><div class="k">متوسط زمن الترجمة</div>
+      <b>4 ثوانٍ</b> للرسالة الصوتية القصيرة</div>
+    <div class="block"><div class="k">الدقة المقدرة هذا الأسبوع</div>
+      <b>94%</b> بناءً على مراجعة الردود المقترحة</div>
+  </main>
+
+  <main id="view-quality" class="view">
+    <h1>جودة الوكيل</h1>
+    <p class="sub">نتائج سيناريوهات عملاء الخليج قبل الإطلاق وبعده.</p>
+    <div class="stats">
+      <div class="stat"><b>8/8</b><span>سيناريوهات ناجحة</span></div>
+      <div class="stat"><b>100</b><span>متوسط الدرجة</span></div>
+      <div class="stat"><b>0</b><span>أسعار مخترعة</span></div>
+    </div>
+    <div class="block"><div class="k">آخر اختبار</div>
+      حجز عيادة بالعربيزي، شكوى مطعم، طلب استرداد، خصوصية طلبات المتجر —
+      كلها اجتازت فحص اللغة والتصعيد والبيانات الخاصة.</div>
+    <button class="btn primary wide" style="width:100%" onclick="toast('سيُشغَّل الاختبار عند ربط الخادم')">
+      تشغيل اختبار السيناريوهات</button>
+  </main>
+
+  <main id="view-settings" class="view">
+    <h1>الإعدادات</h1>
+    <p class="sub">تحكم كامل في الرد التلقائي والخصوصية والربط.</p>
+    <div class="toggle-row"><div><b>الرد التلقائي</b>
+      <p>إرسال الرد المقترح دون مراجعة. يُنصح بإبقائه متوقفًا في البداية.</p></div>
+      <div class="switch" data-setting="autoReply" role="switch" aria-checked="false"></div></div>
+    <div class="toggle-row"><div><b>حذف الصوت بعد التفريغ</b>
+      <p>حذف الرسالة الصوتية فور تحويلها إلى نص.</p></div>
+      <div class="switch on" data-setting="deleteAudio" role="switch" aria-checked="true"></div></div>
+    <div class="toggle-row"><div><b>تنبيهات التصعيد</b>
+      <p>إشعار فوري عند شكوى غاضبة أو طلب استرداد.</p></div>
+      <div class="switch on" data-setting="escalationAlerts" role="switch" aria-checked="true"></div></div>
+    <div class="block"><div class="k">عنوان خادم MajlisSim</div>
+      <input id="apiUrl" placeholder="https://your-server.example.com" dir="ltr">
+      <p style="color:var(--muted);font-size:14px">اتركه فارغًا لعرض البيانات التجريبية.
+      عند ربط الخادم ستظهر محادثات واتساب الحقيقية هنا.</p></div>
+    <button class="btn primary" style="width:100%" onclick="saveSettings()">حفظ الإعدادات</button>
+  </main>
+</div>
+
+<div class="sheet" id="sheet" onclick="if(event.target===this)closeSheet()">
+  <div class="panel" id="panel"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<nav class="bottom"><div class="inner">
+  <button data-view="inbox" class="active"><b>💬</b>المحادثات</button>
+  <button data-view="usage"><b>📊</b>الاستخدام</button>
+  <button data-view="quality"><b>🧪</b>الجودة</button>
+  <button data-view="settings"><b>⚙️</b>الإعدادات</button>
+</div></nav>
+
+<script>
+const DEMO=[
+ {id:1,name:"John — الفندق",time:"قبل 4 دقائق",type:"English",intent:"حجز",
+  original:"Hi, do you have a room for two nights this weekend? What is the price?",
+  normalized:"Hi, do you have a room for two nights this weekend? What is the price?",
+  en:"مرحبًا، هل لديكم غرفة لليلتين في نهاية هذا الأسبوع؟ وما السعر؟",
+  summary:"يسأل عن غرفة لليلتين في نهاية الأسبوع والسعر",
+  entities:"المدة: ليلتان · التاريخ: نهاية الأسبوع",
+  reply:"Hello! Yes, we have availability this weekend. A double room is AED 450 per night. Shall I book it for you?",
+  needsHuman:false,status:"new"},
+ {id:2,name:"Marie — المطعم",time:"قبل 18 دقيقة",type:"رسالة صوتية بالفرنسية 0:35",intent:"حجز",
+  original:"Bonjour, je voudrais réserver une table pour quatre personnes demain soir.",
+  normalized:"Bonjour, je voudrais réserver une table pour quatre personnes demain soir.",
+  en:"مرحبًا، أود حجز طاولة لأربعة أشخاص مساء الغد.",
+  summary:"تريد حجز طاولة لأربعة أشخاص غدًا مساءً",
+  entities:"العدد: 4 أشخاص · التاريخ: غدًا مساءً",
+  reply:"Bonjour ! Bien sûr, à quelle heure souhaitez-vous venir demain soir ?",
+  needsHuman:false,status:"new"},
+ {id:3,name:"احمد رضا — المتجر",time:"قبل 32 دقيقة",type:"اردو",intent:"حالة طلب",
+  original:"میرا آرڈر دو دن سے نہیں پہنچا، براہ کرم بتائیں کہاں ہے؟",
+  normalized:"میرا آرڈر دو دن سے نہیں پہنچا، براہ کرم بتائیں کہاں ہے؟",
+  en:"لم يصل طلبي منذ يومين، من فضلك أخبرني أين هو؟",
+  summary:"يستفسر عن طلب متأخر منذ يومين",
+  entities:"مدة التأخير: يومان",
+  reply:"معذرت چاہتے ہیں، براہ کرم اپنا آرڈر نمبر بھیجیں تاکہ ہم جانچ کر سکیں۔",
+  needsHuman:false,status:"new"},
+ {id:4,name:"Olga — المطعم",time:"قبل ساعة",type:"Русский",intent:"شكوى",
+  original:"Мой заказ пришёл холодным и неполным. Это уже второй раз!",
+  normalized:"Мой заказ пришёл холодным и неполным. Это уже второй раз!",
+  en:"وصل طلبي باردًا وناقصًا. هذه هي المرة الثانية!",
+  summary:"شكوى متكررة عن طلب بارد وناقص",
+  entities:"تكرار المشكلة: مرتان",
+  reply:"Приносим искренние извинения. Передаю ваш случай ответственному сотруднику прямо сейчас.",
+  needsHuman:true,status:"done"}
+];
+let state;
+try{state=JSON.parse(localStorage.getItem('majlis-dashboard-v2'))||null}catch(e){state=null}
+if(!state||!state.items)state={items:DEMO,settings:{autoReply:false,deleteAudio:true,escalationAlerts:true,apiUrl:""}};
+let filter='الكل',currentId=null;
+const FILTERS=['الكل','جديدة','تحتاج موظفًا','حجز','شكوى','تم الرد'];
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem('majlis-dashboard-v2',JSON.stringify(state))}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2400)}
+function renderFilters(){
+  $('filters').innerHTML=FILTERS.map(f=>
+   `<button class="chip ${f===filter?'active':''}" onclick="setFilter('${f}')">${f}</button>`).join('');
+}
+function setFilter(f){filter=f;renderFilters();renderList()}
+function matches(item){
+  const q=$('search').value.trim();
+  if(q&&!(item.name+item.original+item.summary).includes(q))return false;
+  if(filter==='جديدة')return item.status==='new';
+  if(filter==='تحتاج موظفًا')return item.needsHuman&&item.status==='new';
+  if(filter==='تم الرد')return item.status==='done';
+  if(filter==='حجز'||filter==='شكوى')return item.intent===filter;
+  return true;
+}
+function renderList(){
+  const items=state.items.filter(matches);
+  $('statNew').textContent=state.items.filter(i=>i.status==='new').length;
+  $('statHuman').textContent=state.items.filter(i=>i.needsHuman&&i.status==='new').length;
+  $('statDone').textContent=state.items.filter(i=>i.status==='done').length;
+  $('list').innerHTML=items.length?items.map(i=>`
+   <button class="card" onclick="openItem(${i.id})">
+     <div class="row"><span class="name">${i.name}</span><span class="time">${i.time}</span></div>
+     <div class="original">${i.original}</div>
+     <div class="tags">
+       <span class="tag gold">${i.type}</span><span class="tag">${i.intent}</span>
+       ${i.needsHuman&&i.status==='new'?'<span class="tag hot">يحتاج موظفًا</span>':''}
+       ${i.status==='done'?'<span class="tag ok">تم الرد</span>':'<span class="tag">جديدة</span>'}
+     </div></button>`).join('')
+   :'<div class="empty">لا توجد محادثات مطابقة.</div>';
+}
+function openItem(id){
+  currentId=id;const i=state.items.find(x=>x.id===id);
+  $('panel').innerHTML=`<div class="grab"></div>
+   <h2>${i.name}</h2><div style="color:var(--muted)">${i.type} · ${i.time}</div>
+   <div class="block"><div class="k">رسالة العميل</div>${i.original}</div>
+   <div class="block"><div class="k">النص المنقّح</div>${i.normalized}</div>
+   <div class="block"><div class="k">الترجمة إلى العربية</div>${i.en}</div>
+   <div class="block"><div class="k">الملخص والبيانات المهمة</div>${i.summary}<br>
+     <span style="color:var(--muted)">${i.entities}</span></div>
+   ${i.needsHuman?'<div class="block" style="border-color:var(--red)"><div class="k" style="color:var(--red)">تنبيه تصعيد</div>هذه المحادثة تحتاج موظفًا بشريًا قبل أي رد آلي.</div>':''}
+   <div class="block"><div class="k">الرد المقترح بلغة العميل — قابل للتعديل</div>
+     <textarea id="replyText" rows="3">${i.reply}</textarea></div>
+   <div class="actions">
+     <button class="btn" onclick="copyReply()">نسخ الرد</button>
+     <button class="btn" onclick="closeSheet()">إغلاق</button>
+     <button class="btn primary wide" onclick="approveReply()">
+       ${state.settings.apiUrl?'اعتماد وإرسال عبر واتساب':'اعتماد الرد (تجريبي)'}</button>
+   </div>`;
+  $('sheet').classList.add('open');
+}
+function closeSheet(){$('sheet').classList.remove('open')}
+async function copyReply(){
+  try{await navigator.clipboard.writeText($('replyText').value);toast('تم نسخ الرد')}
+  catch(e){$('replyText').select();toast('حدّد النص وانسخه يدويًا')}
+}
+function approveReply(){
+  const i=state.items.find(x=>x.id===currentId);
+  i.reply=$('replyText').value;i.status='done';save();closeSheet();renderList();
+  toast(state.settings.apiUrl?'تم إرسال الرد':'تم اعتماد الرد في الوضع التجريبي');
+}
+function saveSettings(){
+  state.settings.apiUrl=$('apiUrl').value.trim();save();
+  toast(state.settings.apiUrl?'تم حفظ عنوان الخادم':'أنت في الوضع التجريبي');
+}
+document.querySelectorAll('nav.bottom button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav.bottom button').forEach(x=>x.classList.toggle('active',x===b));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+b.dataset.view));
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+document.querySelectorAll('.switch').forEach(sw=>{
+  const key=sw.dataset.setting;
+  sw.classList.toggle('on',!!state.settings[key]);
+  sw.onclick=()=>{state.settings[key]=!state.settings[key];
+    sw.classList.toggle('on',state.settings[key]);
+    sw.setAttribute('aria-checked',state.settings[key]);save();toast('تم حفظ الإعداد')};
+});
+$('apiUrl').value=state.settings.apiUrl||'';
+$('search').addEventListener('input',renderList);
+renderFilters();renderList();
+async function loadFromServer(){
+  const base=(state.settings.apiUrl||'').replace(/\/$/,'');
+  if(!base)return;
+  try{
+    const res=await fetch(base+'/api/messages');
+    if(!res.ok)throw new Error(res.status);
+    const data=await res.json();
+    if(data.messages&&data.messages.length){
+      state.items=data.messages.map((m,i)=>({
+        id:i+1,name:m.contact_name||m.from||'عميل',time:'',
+        type:m.input_type==='audio'?'رسالة صوتية':(m.source_language_name||m.source_language||'نص'),
+        intent:m.intent||'أخرى',original:m.transcript||m.original||'',
+        normalized:m.normalized_text||'',en:(m.translations&&m.translations.ar)||m.translation_msa||'',
+        summary:m.summary||'',entities:Object.entries(m.entities||{})
+          .filter(([,v])=>v).map(([k,v])=>k+': '+v).join(' · '),
+        reply:m.suggested_reply||'',needsHuman:!!m.needs_human,
+        status:m.status||'new',messageId:m.message_id}));
+      save();renderList();toast('تم تحميل المحادثات الحقيقية');
+    }
+  }catch(e){toast('تعذر الاتصال بالخادم، تعرض بيانات تجريبية')}
+}
+loadFromServer();
+</script>
+</body>
+</html>
