@@ -1,13 +1,24 @@
 # MajlisSim
 
-**Your AI agent passed its English tests. Will it survive Gulf WhatsApp?**
+**Translate WhatsApp customer messages and voice notes between any languages —
+with a summary and a ready reply in the customer's own language.**
 
-MajlisSim simulates Gulf Arabic customers — dialect, Arabizi, Arabic/English
-mixing, angry complaints and prompt-injection attempts — and scores your AI
-agent before it meets real customers.
+A customer writes or speaks in English, French, Urdu, Russian or any other
+language. MajlisSim detects the language, transcribes voice notes, translates
+into the languages your team reads, extracts the intent and key details
+(name, date, time, price, order ID), and drafts a reply in the customer's
+language for your team to approve.
 
-> أداة مفتوحة المصدر لاختبار وكلاء الذكاء الاصطناعي بسيناريوهات عملاء من الخليج:
-> لهجة خليجية، عربيزي، خلط عربي/إنجليزي، شكاوى غاضبة ومحاولات حقن تعليمات.
+> ترجمة رسائل عملاء واتساب المكتوبة والصوتية من أي لغة إلى لغتك، مع ملخص
+> ورد جاهز بلغة العميل. تجربة مجانية 7 أيام لأول 10 أنشطة:
+> https://alsaadiahmad119-lang.github.io/majlis-sim/
+
+**Free 7-day trial for the first 10 businesses:**
+https://alsaadiahmad119-lang.github.io/majlis-sim/
+
+MajlisSim also simulates Gulf Arabic customers — dialect, Arabizi,
+Arabic/English mixing, angry complaints and prompt-injection attempts — and
+scores your AI agent before it meets real customers.
 
 No API key. No LLM judge. Zero runtime dependencies. Runs locally and in CI.
 
