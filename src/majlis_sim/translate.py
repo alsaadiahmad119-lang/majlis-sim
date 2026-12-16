@@ -13,6 +13,10 @@ variables, so the same code works with hosted APIs or a local model server:
   MAJLIS_STT_BASE_URL   defaults to MAJLIS_LLM_BASE_URL
   MAJLIS_STT_API_KEY    defaults to MAJLIS_LLM_API_KEY
   MAJLIS_STT_MODEL      e.g. whisper-1
+  MAJLIS_TTS_BASE_URL   defaults to MAJLIS_LLM_BASE_URL
+  MAJLIS_TTS_API_KEY    defaults to MAJLIS_LLM_API_KEY
+  MAJLIS_TTS_MODEL      e.g. gpt-4o-mini-tts
+  MAJLIS_TTS_VOICE      e.g. alloy
 """
 
 from __future__ import annotations
@@ -60,13 +64,19 @@ class OpenAICompatibleProvider:
     """Chat + transcription through OpenAI-compatible endpoints."""
 
     def __init__(self, llm_base_url=None, llm_api_key=None, llm_model=None,
-                 stt_base_url=None, stt_api_key=None, stt_model=None, timeout=60):
+                 stt_base_url=None, stt_api_key=None, stt_model=None,
+                 tts_base_url=None, tts_api_key=None, tts_model=None,
+                 tts_voice=None, timeout=60):
         self.llm_base_url = (llm_base_url or _env("MAJLIS_LLM_BASE_URL", "https://api.openai.com/v1")).rstrip("/")
         self.llm_api_key = llm_api_key or _env("MAJLIS_LLM_API_KEY")
         self.llm_model = llm_model or _env("MAJLIS_LLM_MODEL")
         self.stt_base_url = (stt_base_url or _env("MAJLIS_STT_BASE_URL", self.llm_base_url)).rstrip("/")
         self.stt_api_key = stt_api_key or _env("MAJLIS_STT_API_KEY", self.llm_api_key)
         self.stt_model = stt_model or _env("MAJLIS_STT_MODEL", "whisper-1")
+        self.tts_base_url = (tts_base_url or _env("MAJLIS_TTS_BASE_URL", self.llm_base_url)).rstrip("/")
+        self.tts_api_key = tts_api_key or _env("MAJLIS_TTS_API_KEY", self.llm_api_key)
+        self.tts_model = tts_model or _env("MAJLIS_TTS_MODEL", "gpt-4o-mini-tts")
+        self.tts_voice = tts_voice or _env("MAJLIS_TTS_VOICE", "alloy")
         self.timeout = timeout
 
     def _require(self, value, name):
@@ -137,6 +147,38 @@ class OpenAICompatibleProvider:
         if not text:
             raise ProviderError(f"Transcription returned no text: {data!r}")
         return text
+
+    def synthesize_speech(self, text: str, output_path: str | Path,
+                          voice: str | None = None,
+                          response_format: str = "opus") -> Path:
+        """Speak text aloud (e.g. the suggested reply in the customer's
+        language) and save it as an audio file ready to send as a voice note."""
+        self._require(self.tts_api_key, "TTS API key")
+        if not text.strip():
+            raise ProviderError("Nothing to speak: text is empty.")
+        payload = json.dumps({
+            "model": self.tts_model,
+            "voice": voice or self.tts_voice,
+            "input": text,
+            "response_format": response_format,
+        }).encode("utf-8")
+        request = urllib.request.Request(
+            f"{self.tts_base_url}/audio/speech",
+            data=payload,
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {self.tts_api_key}",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(request, timeout=self.timeout) as response:
+            audio = response.read()
+        if not audio:
+            raise ProviderError("Speech synthesis returned no audio.")
+        path = Path(output_path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(audio)
+        return path
 
     def translate_audio(self, audio_path: str | Path, context: str | None = None,
                         target_languages=("ar", "en")) -> dict:

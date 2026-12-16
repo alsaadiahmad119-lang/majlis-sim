@@ -105,6 +105,13 @@ def main(argv: list[str] | None = None) -> int:
     translate_audio.add_argument("--targets", default="ar,en",
                                  help="Comma-separated target language codes")
 
+    speak = sub.add_parser(
+        "speak", help="Speak text aloud as a voice-note audio file (TTS)")
+    speak.add_argument("text", help="Text to speak, in any language")
+    speak.add_argument("--out", default="reply-voice.ogg",
+                       help="Output audio file (default reply-voice.ogg)")
+    speak.add_argument("--voice", help="Provider voice name")
+
     webhook = sub.add_parser(
         "webhook", help="Run the WhatsApp Cloud API webhook receiver")
     webhook.add_argument("--port", type=int, default=8080)
@@ -160,6 +167,12 @@ def main(argv: list[str] | None = None) -> int:
             args.audio, context=args.context,
             target_languages=tuple(t.strip() for t in args.targets.split(",") if t.strip()))
         print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0
+
+    if args.command == "speak":
+        path = OpenAICompatibleProvider().synthesize_speech(
+            args.text, args.out, voice=args.voice)
+        print(f"Voice note written to {path}")
         return 0
 
     if args.command == "webhook":
