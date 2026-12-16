@@ -7,7 +7,8 @@ A customer writes or speaks in English, French, Urdu, Russian or any other
 language. MajlisSim detects the language, transcribes voice notes, translates
 into the languages your team reads, extracts the intent and key details
 (name, date, time, price, order ID), and drafts a reply in the customer's
-language for your team to approve.
+language for your team to approve — written, or spoken aloud as a voice
+note in the customer's language (`majlis-sim speak "..."`).
 
 > ترجمة رسائل عملاء واتساب المكتوبة والصوتية من أي لغة إلى لغتك، مع ملخص
 > ورد جاهز بلغة العميل. تجربة مجانية 7 أيام لأول 10 أنشطة:
