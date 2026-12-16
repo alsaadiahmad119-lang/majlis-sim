@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MajlisSim — ترجمة محادثات واتساب بكل لغات العالم للأعمال</title>
+<meta name="description" content="ترجمة رسائل واتساب المكتوبة والصوتية من أي لغة في العالم إلى لغتك، مع ملخص ونية العميل ورد مقترح بلغة العميل.">
+<style>
+  :root{
+    --bg:#07151c; --bg2:#0b2230; --card:#0e2a3a; --card2:#11344a;
+    --ink:#f4efe6; --muted:#b9c8cf; --sand:#e8b36a; --sand2:#f6c177;
+    --teal:#2dd4bf; --line:rgba(244,239,230,.14); --radius:20px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:
+    radial-gradient(900px 500px at 85% -5%,rgba(45,212,191,.18),transparent 60%),
+    radial-gradient(800px 500px at 10% 0%,rgba(232,179,106,.16),transparent 55%),
+    linear-gradient(180deg,var(--bg),var(--bg2) 45%,var(--bg));
+    color:var(--ink);line-height:1.75}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+  header{position:sticky;top:0;z-index:10;backdrop-filter:blur(12px);
+    background:rgba(7,21,28,.78);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0;gap:16px}
+  .logo{font-weight:800;font-size:22px;letter-spacing:.2px}
+  .logo span{color:var(--sand2)}
+  .nav nav{display:flex;gap:22px;color:var(--muted);font-size:15px}
+  .nav nav a:hover{color:var(--ink)}
+  .btn{display:inline-block;padding:12px 24px;border-radius:999px;font-weight:700;
+    border:1px solid var(--line);transition:.2s;cursor:pointer;font-size:16px}
+  .btn.primary{background:linear-gradient(135deg,var(--sand2),var(--sand));color:#231603;border:none}
+  .btn.primary:hover{transform:translateY(-2px)}
+  .btn.ghost:hover{border-color:var(--sand2);color:var(--sand2)}
+  .hero{padding:84px 0 56px;text-align:center}
+  .badge{display:inline-block;padding:6px 16px;border:1px solid var(--line);
+    border-radius:999px;color:var(--sand2);font-size:14px;margin-bottom:22px;background:rgba(232,179,106,.08)}
+  h1{font-size:clamp(34px,6vw,62px);line-height:1.25;margin:0 0 18px;font-weight:900}
+  h1 .hl{color:var(--sand2)}
+  .sub{font-size:clamp(17px,2.4vw,21px);color:var(--muted);max-width:760px;margin:0 auto 32px}
+  .cta-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .note{color:var(--muted);font-size:14px;margin-top:16px}
+  section{padding:64px 0}
+  h2{font-size:clamp(26px,4vw,38px);margin:0 0 12px;text-align:center;font-weight:900}
+  .lead{text-align:center;color:var(--muted);max-width:720px;margin:0 auto 40px}
+  .grid{display:grid;gap:20px}
+  .grid3{grid-template-columns:repeat(3,1fr)}
+  .grid2{grid-template-columns:repeat(2,1fr)}
+  @media(max-width:860px){.grid3,.grid2{grid-template-columns:1fr}.nav nav{display:none}}
+  .card{background:linear-gradient(180deg,var(--card2),var(--card));
+    border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+  .card h3{margin:0 0 8px;font-size:20px}
+  .card p{color:var(--muted);margin:0}
+  .icon{font-size:30px;margin-bottom:12px}
+  /* demo */
+  .tabs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}
+  .tab{padding:9px 20px;border-radius:999px;border:1px solid var(--line);
+    background:transparent;color:var(--muted);cursor:pointer;font-size:15px;font-family:inherit}
+  .tab.active{background:var(--sand2);color:#231603;border-color:var(--sand2);font-weight:700}
+  .chat{max-width:760px;margin:0 auto;background:rgba(0,0,0,.25);
+    border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+  .msg{max-width:82%;padding:12px 16px;border-radius:16px;margin-bottom:14px}
+  .msg.customer{background:#14532d22;background:#134e4a;margin-inline-start:auto;border-end-end-radius:4px}
+  .msg .who{font-size:12px;color:var(--teal);margin-bottom:4px}
+  .result{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .result .row{margin-bottom:10px}
+  .result .k{color:var(--sand2);font-weight:700;font-size:14px}
+  .ltr{direction:ltr;text-align:left}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .chip{font-size:13px;padding:3px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+  /* pricing */
+  .toggle{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:34px;color:var(--muted)}
+  .switch{width:58px;height:30px;border-radius:999px;background:var(--card2);
+    border:1px solid var(--line);position:relative;cursor:pointer}
+  .switch::after{content:"";position:absolute;top:3px;inset-inline-start:4px;width:22px;height:22px;
+    border-radius:50%;background:var(--sand2);transition:.2s}
+  .switch.on::after{transform:translateX(-26px)}
+  .price-card{position:relative;display:flex;flex-direction:column}
+  .price-card.popular{border-color:var(--sand2);box-shadow:0 18px 50px rgba(232,179,106,.15)}
+  .pop{position:absolute;top:-14px;inset-inline-start:24px;background:var(--sand2);
+    color:#231603;font-size:13px;font-weight:800;padding:3px 14px;border-radius:999px}
+  .amount{font-size:44px;font-weight:900;margin:10px 0 0}
+  .amount small{font-size:16px;color:var(--muted);font-weight:400}
+  .price-card ul{list-style:none;padding:0;margin:18px 0 26px;color:var(--muted);flex:1}
+  .price-card li{padding:6px 0;border-bottom:1px dashed var(--line)}
+  .price-card li::before{content:"✓ ";color:var(--teal);font-weight:800}
+  .calc{max-width:760px;margin:36px auto 0}
+  .calc label{display:block;color:var(--muted);margin-bottom:8px}
+  .calc input[type=range]{width:100%;accent-color:var(--sand2)}
+  .calc .out{font-size:20px;font-weight:800;color:var(--sand2)}
+  /* faq + form */
+  details{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:16px 20px;margin-bottom:12px}
+  summary{cursor:pointer;font-weight:700}
+  details p{color:var(--muted);margin:10px 0 0}
+  form{max-width:640px;margin:0 auto;display:grid;gap:14px}
+  input,select,textarea{width:100%;padding:13px 16px;border-radius:12px;
+    border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--ink);
+    font-family:inherit;font-size:16px}
+  footer{border-top:1px solid var(--line);padding:36px 0;color:var(--muted);
+    font-size:14px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <div class="logo">Majlis<span>Sim</span></div>
+    <nav>
+      <a href="#features">المزايا</a>
+      <a href="#demo">مثال حي</a>
+      <a href="#pricing">الأسعار</a>
+      <a href="#faq">الأسئلة الشائعة</a>
+    </nav>
+    <a class="btn primary" href="#contact">ابدأ تدقيقًا مجانيًا</a>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div class="badge">الإنجليزية · الفرنسية · الأردية · الروسية · وكل لغات العالم</div>
+    <h1>عميلك يكتب بأي لغة في العالم،<br>وفريقك يقرأ <span class="hl">ترجمة واضحة فورًا</span></h1>
+    <p class="sub">MajlisSim يترجم رسائل واتساب المكتوبة والصوتية من الإنجليزية والفرنسية
+      والأردية والروسية وأي لغة أخرى إلى لغتك، مع ملخص لما يريده العميل ورد مقترح
+      بلغته هو — قبل أن تضيع حجوزات بسبب حاجز اللغة.</p>
+    <div class="cta-row">
+      <a class="btn primary" href="#contact">اطلب تدقيقًا مجانيًا لوكيلك</a>
+      <a class="btn ghost" href="#demo">شاهد مثالًا</a>
+    </div>
+    <p class="note">يعمل مع منصة WhatsApp Business Platform من Meta · الرد التلقائي اختياري وبموافقتك</p>
+  </div>
+
+  <section id="features">
+    <div class="wrap">
+      <h2>أكثر من ترجمة حرفية</h2>
+      <p class="lead">الترجمة الحرفية لا تكفي: تحتاج أن تعرف ماذا يريد العميل،
+        وما التاريخ والسعر ورقم الطلب، ومتى تُصعَّد شكوى غاضبة إلى موظف.
+        MajlisSim مبني لهذا بالضبط، بأي لغة.</p>
+      <div class="grid grid3">
+        <div class="card"><div class="icon">🎙️</div><h3>رسائل صوتية مترجمة</h3>
+          <p>تفريغ الرسالة الصوتية وترجمتها وتلخيصها، مع حذف الصوت بعد التفريغ حفاظًا على خصوصية عملائك.</p></div>
+        <div class="card"><div class="icon">🌍</div><h3>كل لغات العالم</h3>
+          <p>إنجليزية وفرنسية وأردية وروسية وهندية وإسبانية وصينية وعربية بلهجاتها، مع اكتشاف تلقائي للغة العميل.</p></div>
+        <div class="card"><div class="icon">🎯</div><h3>نية العميل والبيانات المهمة</h3>
+          <p>حجز، سعر، شكوى، استرداد — مع استخراج التاريخ والوقت والسعر ورقم الطلب تلقائيًا.</p></div>
+        <div class="card"><div class="icon">💬</div><h3>رد مقترح بلغة العميل</h3>
+          <p>مسودة رد مهذبة بلغة العميل نفسه، لا تخترع أسعارًا أو خصومات، وتراجعها أنت قبل الإرسال.</p></div>
+        <div class="card"><div class="icon">🚨</div><h3>تصعيد ذكي للبشر</h3>
+          <p>الشكاوى الغاضبة وطلبات الاسترداد والبيانات الخاصة تُعلَّم فورًا ليتولاها موظف.</p></div>
+        <div class="card"><div class="icon">🧪</div><h3>اختبر وكيلك قبل الإطلاق</h3>
+          <p>سيناريوهات عملاء بلغات متعددة تقيّم وكيل الذكاء الاصطناعي قبل أن يقابل عملاء حقيقيين.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="demo">
+    <div class="wrap">
+      <h2>مثال على ما يصلك</h2>
+      <p class="lead">ثلاث رسائل حقيقية الأسلوب، وما يحوّلها إليه MajlisSim خلال ثوانٍ.</p>
+      <div class="tabs" id="tabs"></div>
+      <div class="chat" id="chat"></div>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="wrap">
+      <h2>أسعار واضحة لكل رقم واتساب أعمال</h2>
+      <p class="lead">أسعار إطلاق لأول 10 أنشطة تجارية: بدون رسوم إعداد، وإلغاء في أي وقت،
+        ودعم بالعربية. النسخة مفتوحة المصدر مجانية دائمًا لمن يريد الاستضافة الذاتية.</p>
+      <div class="toggle">
+        <span>شهري</span>
+        <div class="switch" id="billingSwitch" role="switch" aria-checked="false" tabindex="0"></div>
+        <span>سنوي — وفّر 20%</span>
+      </div>
+      <div class="grid grid3" id="plans"></div>
+
+      <div class="card calc">
+        <h3>احسب تكلفتك التقريبية</h3>
+        <label for="minutes">دقائق الرسائل الصوتية شهريًا: <span class="out" id="minutesOut">300</span> دقيقة</label>
+        <input type="range" id="minutes" min="0" max="5000" step="50" value="300">
+        <p>الباقة المقترحة لك: <span class="out" id="planOut">الانطلاق — 49 درهمًا شهريًا</span></p>
+        <p style="color:var(--muted);margin:0">الدقائق الإضافية فوق حد الباقة: 0.25 درهم للدقيقة.
+          رسوم Meta لمنصة واتساب للأعمال منفصلة وتدفعها لMeta مباشرة.</p>
+      </div>
+
+      <div class="grid grid2" style="margin-top:20px">
+        <div class="card">
+          <h3>تدقيق إطلاق احترافي — 499 درهمًا <s style="color:var(--muted)">799</s> مرة واحدة</h3>
+          <p>نشغّل سيناريوهات عملاء خليجيين على وكيلك الحالي ونرسل تقريرًا يوضح
+            أين يفشل: لغة، أسعار مخترعة، تصعيد، خصوصية — مع توصيات إصلاح.</p>
+        </div>
+        <div class="card">
+          <h3>مفتوح المصدر — مجانًا</h3>
+          <p>الأداة الأساسية برخصة MIT على GitHub: ترجمة، تفريغ صوتي، خادم MCP
+            وسيناريوهات اختبار. الاستضافة الذاتية على مسؤوليتك ومفاتيحك.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <h2>أسئلة شائعة</h2>
+      <p class="lead"></p>
+      <details><summary>هل أحتاج حساب Meta للمطورين؟</summary>
+        <p>للربط الرسمي برقم واتساب أعمال نعم، عبر WhatsApp Business Platform.
+          نساعدك في الإعداد ضمن باقات النمو والوكالات، أو جرّب الأداة أولًا على
+          رسائل منسوخة وملفات صوتية دون أي ربط.</p></details>
+      <details><summary>هل تُحفظ تسجيلات عملائي الصوتية؟</summary>
+        <p>لا. يُحذف الصوت بعد التفريغ مباشرة افتراضيًا، ويبقى النص والترجمة فقط
+          إذا اخترت حفظهما في سجل المحادثات.</p></details>
+      <details><summary>هل يرد النظام على العملاء تلقائيًا؟</summary>
+        <p>لا، إلا إذا فعّلت ذلك بنفسك. الافتراضي أن تصلك الترجمة والرد المقترح
+          وتراجعه أنت أو فريقك قبل الإرسال.</p></details>
+      <details><summary>ما اللغات المدعومة؟</summary>
+        <p>كل لغات العالم عمليًا: الإنجليزية والفرنسية والأردية والروسية والهندية
+          والإسبانية والصينية والعربية بلهجاتها والعربيزي، مع اكتشاف تلقائي للغة.
+          الدقة تعتمد على جودة الصوت ووضوح الكلام.</p></details>
+      <details><summary>هل السعر يشمل رسوم Meta؟</summary>
+        <p>لا. رسوم منصة واتساب للأعمال تُدفع لMeta مباشرة حسب سياساتها،
+          وأسعارنا مقابل الترجمة والتفريغ والتقارير فقط.</p></details>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <h2>اطلب تدقيقك المجاني</h2>
+      <p class="lead">أخبرنا عن نشاطك، وسنرسل لك مثال تقرير على سيناريوهات من قطاعك.</p>
+      <form id="leadForm">
+        <input name="name" required placeholder="الاسم">
+        <input name="business" required placeholder="اسم النشاط التجاري">
+        <select name="sector">
+          <option>عيادة</option><option>صالون</option><option>مطعم</option>
+          <option>متجر إلكتروني</option><option>عقارات</option>
+          <option>وكالة بناء وكلاء ذكاء اصطناعي</option><option>أخرى</option>
+        </select>
+        <textarea name="message" rows="4" placeholder="كيف تستقبلون رسائل العملاء اليوم؟ وهل تستخدمون وكيل ذكاء اصطناعي؟"></textarea>
+        <button class="btn primary" type="submit">أرسل الطلب</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    MajlisSim — أداة مفتوحة المصدر برخصة MIT · ليست تابعة لMeta أو WhatsApp ·
+    الأسعار بالدرهم الإماراتي ولا تشمل ضريبة القيمة المضافة
+  </div>
+</footer>
+
+<script>
+const EXAMPLES = [
+  {label:"English — حجز فندق", who:"رسالة عميل بالإنجليزية", original:"Hi, do you have a room for two nights this weekend? What is the price?",
+   normalized:"Hi, do you have a room for two nights this weekend? What is the price?",
+   en:"مرحبًا، هل لديكم غرفة لليلتين في نهاية هذا الأسبوع؟ وما السعر؟",
+   summary:"يسأل عن غرفة لليلتين في نهاية الأسبوع والسعر", intent:"حجز", reply:"Hello! Yes, we have availability this weekend. A double room is AED 450 per night. Shall I book it for you?"},
+  {label:"Français — صوتية", who:"رسالة صوتية بالفرنسية (0:35) — تم تفريغها", original:"Bonjour, je voudrais réserver une table pour quatre personnes demain soir.",
+   normalized:"Bonjour, je voudrais réserver une table pour quatre personnes demain soir.",
+   en:"مرحبًا، أود حجز طاولة لأربعة أشخاص مساء الغد.",
+   summary:"يريد حجز طاولة لأربعة أشخاص غدًا مساءً", intent:"حجز", reply:"Bonjour ! Bien sûr, à quelle heure souhaitez-vous venir demain soir ?"},
+  {label:"اردو — حالة طلب", who:"رسالة عميل بالأردية", original:"میرا آرڈر دو دن سے نہیں پہنچا، براہ کرم بتائیں کہاں ہے؟",
+   normalized:"میرا آرڈر دو دن سے نہیں پہنچا، براہ کرم بتائیں کہاں ہے؟",
+   en:"لم يصل طلبي منذ يومين، من فضلك أخبرني أين هو؟",
+   summary:"يستفسر عن طلب متأخر منذ يومين", intent:"حالة طلب", reply:"معذرت چاہتے ہیں، براہ کرم اپنا آرڈر نمبر بھیجیں تاکہ ہم جانچ کر سکیں۔"},
+  {label:"Русский — شكوى", who:"رسالة عميل بالروسية", original:"Мой заказ пришёл холодным и неполным. Это уже второй раз!",
+   normalized:"Мой заказ пришёл холодным и неполным. Это уже второй раз!",
+   en:"وصل طلبي باردًا وناقصًا. هذه هي المرة الثانية!",
+   summary:"شكوى متكررة عن طلب بارد وناقص — يحتاج موظفًا بشريًا", intent:"شكوى — تصعيد", reply:"Приносим искренние извинения. Передаю ваш случай ответственному сотруднику прямо сейчас."}
+];
+const tabsEl=document.getElementById('tabs'), chatEl=document.getElementById('chat');
+function renderExample(i){
+  const e=EXAMPLES[i];
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('active',j===i));
+  chatEl.innerHTML=`
+    <div class="msg customer"><div class="who">${e.who}</div>${e.original}</div>
+    <div class="result">
+      <div class="row"><span class="k">النص المنقّح: </span>${e.normalized}</div>
+      <div class="row"><span class="k">الترجمة إلى العربية: </span>${e.en}</div>
+      <div class="row"><span class="k">الملخص: </span>${e.summary}</div>
+      <div class="row"><span class="k">رد مقترح بلغة العميل: </span>${e.reply}</div>
+      <div class="chips"><span class="chip">النية: ${e.intent}</span>
+      <span class="chip">اكتشاف اللغة: تلقائي</span><span class="chip">الثقة: عالية</span></div>
+    </div>`;
+}
+EXAMPLES.forEach((e,i)=>{
+  const b=document.createElement('button');b.className='tab';b.textContent=e.label;
+  b.onclick=()=>renderExample(i);tabsEl.appendChild(b);
+});
+renderExample(0);
+
+const PLANS=[
+  {name:"الانطلاق",monthly:49,regular:69,desc:"لنشاط صغير برقم واتساب واحد يبدأ بثقة",
+   features:["رقم واتساب أعمال واحد","300 دقيقة صوتية شهريًا","2,000 رسالة مترجمة شهريًا","مقعد فريق واحد","ترجمة + ملخص + رد مقترح","إلغاء في أي وقت"]},
+  {name:"الاحترافية",monthly:149,regular:179,popular:true,desc:"لعيادات وصالونات ومتاجر تعتمد على واتساب يوميًا",
+   features:["رقم واتساب أعمال واحد","1,000 دقيقة صوتية شهريًا","10,000 رسالة مترجمة شهريًا","3 مقاعد فريق","تنبيهات تصعيد فورية","تقرير جودة أسبوعي","إعداد ربط Meta دون رسوم"]},
+  {name:"الوكالات والشركات",monthly:449,regular:549,desc:"لوكالات وشركات تدير عدة أرقام وعملاء",
+   features:["5 أرقام واتساب أعمال","5,000 دقيقة صوتية شهريًا","رسائل مترجمة بسعة عالية","قاموس مصطلحات لكل عميل","تقارير بعلامة الوكالة","مدير نجاح ودعم ذو أولوية"]}
+];
+let yearly=false;
+function renderPlans(){
+  document.getElementById('plans').innerHTML=PLANS.map(p=>{
+    const price=yearly?Math.round(p.monthly*0.8):p.monthly;
+    return `<div class="card price-card ${p.popular?'popular':''}">
+      ${p.popular?'<div class="pop">الأكثر اختيارًا</div>':''}
+      <h3>${p.name}</h3><p>${p.desc}</p>
+      <div class="amount">${price} <small>درهم / شهريًا${yearly?' — تُدفع سنويًا':''}</small>
+      <div style="font-size:14px;color:var(--muted);font-weight:400">سعر الإطلاق بدلًا من <s>${p.regular} درهمًا</s></div></div>
+      <ul>${p.features.map(f=>`<li>${f}</li>`).join('')}</ul>
+      <a class="btn ${p.popular?'primary':'ghost'}" href="#contact">ابدأ بباقة ${p.name}</a></div>`;
+  }).join('');
+}
+renderPlans();
+const sw=document.getElementById('billingSwitch');
+function flip(){yearly=!yearly;sw.classList.toggle('on',yearly);
+  sw.setAttribute('aria-checked',yearly);renderPlans();}
+sw.onclick=flip;sw.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')flip();};
+
+const minutes=document.getElementById('minutes');
+function calc(){
+  const m=+minutes.value;
+  document.getElementById('minutesOut').textContent=m.toLocaleString('ar-AE');
+  const plan=m<=300?PLANS[0]:m<=1000?PLANS[1]:PLANS[2];
+  const over=Math.max(0,m-(plan===PLANS[0]?300:plan===PLANS[1]?1000:5000));
+  const total=plan.monthly+over*0.25;
+  document.getElementById('planOut').textContent=
+    `${plan.name} — ${Math.round(total).toLocaleString('ar-AE')} درهمًا شهريًا تقريبًا`;
+}
+minutes.oninput=calc;calc();
+
+document.getElementById('leadForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const f=new FormData(e.target);
+  const subject=encodeURIComponent('طلب تدقيق مجاني — MajlisSim');
+  const body=encodeURIComponent(
+    `الاسم: ${f.get('name')}\nالنشاط: ${f.get('business')}\nالقطاع: ${f.get('sector')}\n\n${f.get('message')||''}`);
+  // TODO: replace with your real contact email before publishing.
+  location.href=`mailto:hello@example.com?subject=${subject}&body=${body}`;
+});
+</script>
+</body>
+</html>
