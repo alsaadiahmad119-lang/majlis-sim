@@ -117,13 +117,13 @@
 
 <main>
   <div class="wrap hero">
-    <div class="badge">الإنجليزية · الفرنسية · الأردية · الروسية · وكل لغات العالم</div>
+    <div class="badge">تجربة مجانية 7 أيام لأول 10 أنشطة · كل لغات العالم</div>
     <h1>عميلك يكتب بأي لغة في العالم،<br>وفريقك يقرأ <span class="hl">ترجمة واضحة فورًا</span></h1>
     <p class="sub">MajlisSim يترجم رسائل واتساب المكتوبة والصوتية من الإنجليزية والفرنسية
       والأردية والروسية وأي لغة أخرى إلى لغتك، مع ملخص لما يريده العميل ورد مقترح
       بلغته هو — قبل أن تضيع حجوزات بسبب حاجز اللغة.</p>
     <div class="cta-row">
-      <a class="btn primary" href="#contact">اطلب تدقيقًا مجانيًا لوكيلك</a>
+      <a class="btn primary" href="#contact">ابدأ تجربتك المجانية 7 أيام</a>
       <a class="btn ghost" href="#demo">شاهد مثالًا</a>
     </div>
     <p class="note">يعمل مع منصة WhatsApp Business Platform من Meta · الرد التلقائي اختياري وبموافقتك</p>
@@ -223,8 +223,8 @@
 
   <section id="contact">
     <div class="wrap">
-      <h2>اطلب تدقيقك المجاني</h2>
-      <p class="lead">أخبرنا عن نشاطك، وسنرسل لك مثال تقرير على سيناريوهات من قطاعك.</p>
+      <h2>ابدأ تجربتك المجانية 7 أيام</h2>
+      <p class="lead">أخبرنا عن نشاطك، وسنتواصل معك بالبريد لبدء التجربة. خلال التجربة حوّل لنا رسائل عملائك المكتوبة أو الصوتية وسنرجع لك الترجمة والملخص والرد الجاهز. وإذا واجهت أي خطأ أو عطل، راسلنا على alsaadiahmad119@gmail.com وسنرد عليك.</p>
       <form id="leadForm">
         <input name="name" required placeholder="الاسم">
         <input name="business" required placeholder="اسم النشاط التجاري">
@@ -329,7 +329,7 @@ minutes.oninput=calc;calc();
 document.getElementById('leadForm').addEventListener('submit',e=>{
   e.preventDefault();
   const f=new FormData(e.target);
-  const subject=encodeURIComponent('طلب تدقيق مجاني — MajlisSim');
+  const subject=encodeURIComponent('بدء تجربة مجانية 7 أيام — MajlisSim');
   const body=encodeURIComponent(
     `الاسم: ${f.get('name')}\nالنشاط: ${f.get('business')}\nالقطاع: ${f.get('sector')}\n\n${f.get('message')||''}`);
   location.href=`mailto:alsaadiahmad119@gmail.com?subject=${subject}&body=${body}`;
