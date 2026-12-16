@@ -90,3 +90,24 @@ class TranslationParseTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SpeechSynthesisTests(unittest.TestCase):
+    def test_synthesize_speech_writes_audio_file(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import MagicMock, patch
+        from majlis_sim.translate import OpenAICompatibleProvider
+
+        provider = OpenAICompatibleProvider(llm_api_key="test-key")
+        fake = MagicMock()
+        fake.read.return_value = b"fake-opus-audio"
+        fake.__enter__ = lambda self: fake
+        fake.__exit__ = lambda self, *a: False
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "reply.ogg"
+            with patch("majlis_sim.translate.urllib.request.urlopen", return_value=fake) as mocked:
+                path = provider.synthesize_speech("Bonjour, votre rendez-vous est confirmé.", out)
+            self.assertEqual(path.read_bytes(), b"fake-opus-audio")
+            request = mocked.call_args[0][0]
+            self.assertTrue(request.full_url.endswith("/audio/speech"))
