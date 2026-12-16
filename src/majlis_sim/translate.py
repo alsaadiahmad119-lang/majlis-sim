@@ -88,10 +88,16 @@ class OpenAICompatibleProvider:
         return value
 
     def translate_text(self, text: str, context: str | None = None,
-                       target_languages=("ar", "en")) -> dict:
+                       target_languages=("ar", "en"),
+                       glossary: dict | None = None) -> dict:
         self._require(self.llm_api_key, "LLM API key")
         self._require(self.llm_model, "LLM model")
         user = text if not context else f"Conversation context:\n{context}\n\nNew message:\n{text}"
+        terms = glossary if glossary is not None else load_glossary()
+        if terms:
+            pairs = "\n".join(f"- {k} = {v}" for k, v in terms.items())
+            user += ("\n\nBusiness glossary (always translate these terms "
+                     f"exactly as shown):\n{pairs}")
         payload = json.dumps({
             "model": self.llm_model,
             "messages": [
@@ -226,3 +232,45 @@ def parse_translation(content: str, original: str = "",
         "confidence": data.get("confidence"),
     }
     return result
+
+
+def load_glossary(path: str | Path | None = None) -> dict:
+    """Load the business glossary: terms that must always translate the same
+    way (service names, prices, brand words). JSON object in the file named
+    by MAJLIS_GLOSSARY_FILE, e.g. {"root canal": "علاج العصب"}."""
+    file = path or os.environ.get("MAJLIS_GLOSSARY_FILE")
+    if not file:
+        return {}
+    try:
+        data = json.loads(Path(file).read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    return {str(k): str(v) for k, v in data.items()} if isinstance(data, dict) else {}
+
+
+def daily_digest(messages: list[dict], language: str = "ar") -> str:
+    """One-page daily summary for the business owner: how many customers,
+    which languages, what they wanted, and who still needs a human."""
+    if not messages:
+        return "لا رسائل اليوم." if language == "ar" else "No messages today."
+    from collections import Counter
+    languages = Counter(m.get("source_language_name") or m.get("source_language", "?") for m in messages)
+    intents = Counter(m.get("intent", "other") for m in messages)
+    urgent = [m for m in messages if m.get("needs_human")]
+    bookings = [m for m in messages if m.get("intent") == "booking"]
+    if language == "ar":
+        lines = [f"ملخص اليوم: {len(messages)} رسالة عميل.",
+                 "اللغات: " + "، ".join(f"{k} ({v})" for k, v in languages.most_common()),
+                 "الطلبات: " + "، ".join(f"{k} ({v})" for k, v in intents.most_common())]
+        if bookings:
+            lines.append(f"طلبات حجز: {len(bookings)}")
+        if urgent:
+            lines.append(f"تحتاج تدخلًا بشريًا: {len(urgent)}")
+            lines += [f"- {m.get('summary','')}" for m in urgent[:5]]
+        return "\n".join(lines)
+    lines = [f"Today: {len(messages)} customer messages.",
+             "Languages: " + ", ".join(f"{k} ({v})" for k, v in languages.most_common()),
+             "Intents: " + ", ".join(f"{k} ({v})" for k, v in intents.most_common())]
+    if urgent:
+        lines.append(f"Needs a human: {len(urgent)}")
+    return "\n".join(lines)

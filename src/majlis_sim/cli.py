@@ -12,7 +12,7 @@ from .mcp_server import serve
 from .report import render_markdown
 from .runner import run_command, run_demo, run_http
 from .scenarios import SCENARIOS, get_scenario, list_scenarios
-from .translate import OpenAICompatibleProvider
+from .translate import OpenAICompatibleProvider, daily_digest
 from .server import serve
 from .whatsapp import serve_webhook
 
@@ -112,6 +112,11 @@ def main(argv: list[str] | None = None) -> int:
                        help="Output audio file (default reply-voice.ogg)")
     speak.add_argument("--voice", help="Provider voice name")
 
+    digest = sub.add_parser(
+        "digest", help="Daily owner summary from a JSON list of translated messages")
+    digest.add_argument("messages", help="JSON file: list of translation results")
+    digest.add_argument("--language", default="ar")
+
     webhook = sub.add_parser(
         "webhook", help="Run the WhatsApp Cloud API webhook receiver")
     webhook.add_argument("--port", type=int, default=8080)
@@ -173,6 +178,12 @@ def main(argv: list[str] | None = None) -> int:
         path = OpenAICompatibleProvider().synthesize_speech(
             args.text, args.out, voice=args.voice)
         print(f"Voice note written to {path}")
+        return 0
+
+    if args.command == "digest":
+        data = json.loads(Path(args.messages).read_text(encoding="utf-8"))
+        print(daily_digest(data if isinstance(data, list) else data.get("messages", []),
+                           language=args.language))
         return 0
 
     if args.command == "webhook":
