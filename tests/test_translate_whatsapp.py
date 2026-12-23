@@ -133,3 +133,21 @@ class GlossaryDigestTests(unittest.TestCase):
             file = Path(tmp) / "glossary.json"
             file.write_text(json.dumps({"root canal": "علاج العصب"}), encoding="utf-8")
             self.assertEqual(load_glossary(file), {"root canal": "علاج العصب"})
+
+class MetaHostAllowlistTests(unittest.TestCase):
+    def test_token_only_sent_to_meta_hosts(self):
+        from majlis_sim.whatsapp import _require_meta_media_url
+        self.assertTrue(_require_meta_media_url(
+            "https://lookaside.fbsbx.com/whatsapp_business/attachments/?mid=1"))
+        self.assertTrue(_require_meta_media_url(
+            "https://graph.facebook.com/v25.0/123"))
+        for bad in ("https://evil.example.com/x",
+                    "https://graph.facebook.com.evil.com/x",
+                    "http://lookaside.fbsbx.com/x"):
+            with self.assertRaises(ValueError):
+                _require_meta_media_url(bad)
+
+    def test_graph_version_validated(self):
+        from majlis_sim.whatsapp import WhatsAppClient
+        with self.assertRaises(ValueError):
+            WhatsAppClient(access_token="x", graph_version="../../evil")
