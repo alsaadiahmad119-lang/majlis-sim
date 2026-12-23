@@ -211,6 +211,16 @@ Paid layers planned on top of the open core:
   real-estate packs reviewed by native Gulf speakers.
 - **Agency audits** — a fixed-price pre-launch test of a client's WhatsApp agent.
 
+## Security & privacy
+
+The Meta-issued `WHATSAPP_ACCESS_TOKEN` is only ever sent to Meta's own
+hosts — `graph.facebook.com` (the official WhatsApp Cloud API) and
+`lookaside.fbsbx.com` (Meta's media CDN for voice-note downloads) — and
+the code refuses to attach it to any other host. The verify token and app
+secret never leave your machine. Customer audio is deleted right after
+transcription, and message data goes only to the translation provider you
+configure. Full data-flow table: [SECURITY.md](SECURITY.md).
+
 ## Limitations
 
 MajlisSim checks are deterministic and explainable, which makes them fast and
