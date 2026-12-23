@@ -17,6 +17,12 @@ TOOLS = [
         "name": "list_scenarios",
         "description": "List built-in Gulf Arabic customer scenarios for testing AI agents.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+        "annotations": {
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": False,
+        },
     },
     {
         "name": "get_scenario",
@@ -26,6 +32,12 @@ TOOLS = [
             "properties": {"scenario_id": {"type": "string"}},
             "required": ["scenario_id"],
             "additionalProperties": False,
+        },
+        "annotations": {
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": False,
         },
     },
     {
@@ -42,6 +54,12 @@ TOOLS = [
             },
             "required": ["scenario_id", "replies"],
             "additionalProperties": False,
+        },
+        "annotations": {
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": False,
         },
     },
 ]
