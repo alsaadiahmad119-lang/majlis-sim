@@ -1,5 +1,7 @@
 # MajlisSim
 
+[![M8ven Verified](https://m8ven.ai/badge/mcp/alsaadiahmad119-lang/majlis-sim?variant=verified)](https://m8ven.ai/mcp/alsaadiahmad119-lang/majlis-sim?s=readme)
+
 **Translate WhatsApp customer messages and voice notes between any languages —
 with a summary and a ready reply in the customer's own language.**
 
