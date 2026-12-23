@@ -63,6 +63,13 @@ class McpTests(unittest.TestCase):
         listed = handle_request({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})
         names = {tool["name"] for tool in listed["result"]["tools"]}
         self.assertEqual(names, {"list_scenarios", "get_scenario", "evaluate_transcript"})
+        for tool in listed["result"]["tools"]:
+            self.assertEqual(tool["annotations"], {
+                "readOnlyHint": True,
+                "destructiveHint": False,
+                "idempotentHint": True,
+                "openWorldHint": False,
+            })
 
         called = handle_request({
             "jsonrpc": "2.0", "id": 2, "method": "tools/call",
