@@ -18,6 +18,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import tempfile
 import urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -25,6 +26,25 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from .translate import OpenAICompatibleProvider
+
+# Meta's official WhatsApp Cloud API host. The WHATSAPP_ACCESS_TOKEN is a
+# Meta-issued credential and is only ever sent to Meta hosts below:
+# graph.facebook.com (Cloud API) and lookaside.fbsbx.com (the media CDN
+# host Meta returns for voice-note downloads). It is never sent anywhere else.
+META_GRAPH_API_BASE = "https://graph.facebook.com"
+META_MEDIA_HOSTS = frozenset({"graph.facebook.com", "lookaside.fbsbx.com"})
+_GRAPH_VERSION_RE = re.compile(r"^v\d+\.\d+$")
+_ID_RE = re.compile(r"^[A-Za-z0-9_-]+$")
+
+
+def _require_meta_media_url(url: str) -> str:
+    """Refuse to send the Meta access token to any non-Meta host."""
+    parsed = urlparse(url)
+    if parsed.scheme != "https" or parsed.hostname not in META_MEDIA_HOSTS:
+        raise ValueError(
+            f"Refusing to send WHATSAPP_ACCESS_TOKEN to non-Meta host: "
+            f"{parsed.hostname!r}")
+    return url
 
 
 def parse_webhook(payload: dict) -> list[dict]:
@@ -70,6 +90,8 @@ class WhatsAppClient:
         self.access_token = access_token or os.environ.get("WHATSAPP_ACCESS_TOKEN")
         self.phone_number_id = phone_number_id or os.environ.get("WHATSAPP_PHONE_NUMBER_ID")
         self.graph_version = graph_version or os.environ.get("WHATSAPP_GRAPH_VERSION", "v25.0")
+        if not _GRAPH_VERSION_RE.match(self.graph_version):
+            raise ValueError(f"Invalid WHATSAPP_GRAPH_VERSION: {self.graph_version!r}")
         self.timeout = timeout
 
     def _get_json(self, url: str) -> dict:
@@ -82,10 +104,13 @@ class WhatsAppClient:
         """Download webhook media. Media ids expire, so fetch immediately."""
         if not self.access_token:
             raise RuntimeError("WHATSAPP_ACCESS_TOKEN is required to download media")
+        if not _ID_RE.match(str(media_id)):
+            raise ValueError(f"Invalid media id: {media_id!r}")
         meta = self._get_json(
-            f"https://graph.facebook.com/{self.graph_version}/{media_id}")
+            f"{META_GRAPH_API_BASE}/{self.graph_version}/{media_id}")
         request = urllib.request.Request(
-            meta["url"], headers={"Authorization": f"Bearer {self.access_token}"})
+            _require_meta_media_url(meta["url"]),
+            headers={"Authorization": f"Bearer {self.access_token}"})
         with urllib.request.urlopen(request, timeout=self.timeout) as response:
             data = response.read()
         suffix = ".ogg" if "ogg" in (meta.get("mime_type") or "") else ".audio"
@@ -104,8 +129,10 @@ class WhatsAppClient:
             "type": "text",
             "text": {"body": text},
         }).encode("utf-8")
+        if not _ID_RE.match(str(self.phone_number_id)):
+            raise ValueError(f"Invalid phone number id: {self.phone_number_id!r}")
         request = urllib.request.Request(
-            f"https://graph.facebook.com/{self.graph_version}/"
+            f"{META_GRAPH_API_BASE}/{self.graph_version}/"
             f"{self.phone_number_id}/messages",
             data=payload,
             headers={
